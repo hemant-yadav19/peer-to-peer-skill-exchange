@@ -62,10 +62,22 @@ const app = express();
 // HTTP server
 const server = http.createServer(app);
 
+const allowedOrigins = [
+    // "https://nexora-theta-woad.vercel.app",
+        "https://peer-to-peer-skill-exchange-bnb9x5v9i-nexora-483a.vercel.app",  
+        "https://peer-to-peer-skill-exchange.vercel.app"
+];
+
 // Socket.IO configuration
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
+        origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
         credentials: true
     }
@@ -74,7 +86,13 @@ registerCallSocket(io);
 // Express CORS
 app.use(
     cors({
-        origin: "http://localhost:5173",
+        origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization"],
         credentials: true
