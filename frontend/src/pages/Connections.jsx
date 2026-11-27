@@ -83,6 +83,7 @@ import {
 } from '../config/redux/action/authAction';
 
 import "./Connections.css";
+import { BASE_URL } from '../config';
 
 export default function Connections() {
 
@@ -225,7 +226,7 @@ export default function Connections() {
                                 <img
                                     src={
                                         connection.userId?.profilePicture
-                                            ? `http://localhost:7002${connection.userId.profilePicture}`
+                                            ? `${BASE_URL}${connection.userId.profilePicture}`
                                             : "/default-profile.png"
                                     }
                                     alt="profile"

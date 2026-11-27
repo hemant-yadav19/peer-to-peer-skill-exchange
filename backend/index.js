@@ -68,7 +68,7 @@ const allowedOrigins = [
         "https://peer-to-peer-skill-exchange.vercel.app"
 ];
 
-// Socket.IO configuration
+
 const io = new Server(server, {
     cors: {
         origin: function (origin, callback) {
