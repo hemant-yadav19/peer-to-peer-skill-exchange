@@ -1,8 +1,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import "./Schedule.css";
+import { BASE_URL } from "../config";
 
-const API = "http://localhost:7002";
+const API = `${BASE_URL}`;
 
 export default function Schedule() {
     const token = localStorage.getItem("token");

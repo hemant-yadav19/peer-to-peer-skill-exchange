@@ -41,6 +41,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "../config/redux/action/authAction";
 import "./ProfilePage.css";
 import { useNavigate, useParams } from "react-router-dom";
+import { BASE_URL } from "../config";
 
 
 
@@ -133,7 +134,7 @@ export default function ProfilePage() {
             <img
               src={
                 user.profilePicture
-                  ? `http://localhost:7002${authState.user[0].profilePicture}`
+                  ? `${BASE_URL}${authState.user[0].profilePicture}`
                   : "https://img.magnific.com/premium-vector/silver-membership-icon-default-avatar-profile-icon-membership-icon-social-media-user-image-vector-illustration_561158-4195.jpg?semt=ais_hybrid&w=740&q=80"
               }
               alt="Profile"

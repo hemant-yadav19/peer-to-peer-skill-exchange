@@ -4,8 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { getUser, updateDetails, uploadProfilePicture } from "../config/redux/action/authAction";
 import "./EditProfile.css";
+import { BASE_URL } from "../config";
 
-const API = "http://localhost:7002";
+const API = `${BASE_URL}`;
 
 const days = [
   { key: "mon", label: "Monday" },

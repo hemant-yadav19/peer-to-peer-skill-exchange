@@ -8,6 +8,7 @@ import {
 } from "../config/redux/action/authAction";
 
 import "./AllMatchedSkills.css";
+import { BASE_URL } from "../config";
 
 export default function AllMatchedSkills() {
 
@@ -54,7 +55,7 @@ export default function AllMatchedSkills() {
                             <img
                                 src={
                                     match.user.profilePicture
-                                        ? `http://localhost:7002${match.user.profilePicture}`
+                                        ? `${BASE_URL}${match.user.profilePicture}`
                                         : "/default-profile.png"
                                 }
                                 alt="profile"
