@@ -54,7 +54,7 @@ export default function Register() {
 
     useEffect(() => {
        if(authState.isLoggedin){
-        navigate("/skills");
+        navigate("/dashboard");
         }
     
      

@@ -16,12 +16,20 @@ export default function CenterPage() {
     const [isCurrentUserInConnection, setIsCurrentUserInConnection] = useState(false);
     const [isConnectionNull, setIsConnectionNull] = useState(true);
 
+
+    const handleLogOut = ()=>{
+        localStorage.removeItem("token");
+        navigate("/")
+        
+    }
+
+
     useEffect(() => {
        dispatch(getSkills());
        dispatch(getUser({token:localStorage.getItem("token")}));       
         dispatch(getMatchedSkill());
         dispatch(myConnection());
-    },[dispatch])
+    },[dispatch,handleLogOut])
 
     
 
@@ -120,7 +128,8 @@ const connection = authState.connections.find((user) => {
         ? authState.user[0].name
         : "Loading..."}</p>
                      <p style={{cursor:"pointer"}} onClick={()=>navigate(`/profilePage/${localStorage.getItem("token")}`)}>profile</p> 
-                     <p onClick={()=>navigate("/skills")}>add</p> 
+                     <p onClick={()=>navigate("/skills")} style={{cursor:"pointer"}}>add</p> 
+                     <p onClick={handleLogOut} style={{cursor:"pointer"}}>Logout</p>   
                 </div>  
                 </div>
                                                                                 

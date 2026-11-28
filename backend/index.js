@@ -66,7 +66,8 @@ const allowedOrigins = [
     // "https://nexora-theta-woad.vercel.app",
         // "https://peer-to-peer-skill-exchange-bnb9x5v9i-nexora-483a.vercel.app",  
         "https://peer-to-peer-skill-exchange.vercel.app"
-];
+        // "https://localhost:5173"
+    ];
 
 
 const io = new Server(server, {

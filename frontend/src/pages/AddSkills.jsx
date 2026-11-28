@@ -66,6 +66,7 @@ export default function AddSkills() {
             <p style={{color:"red",textAlign:"center"}}>{message}</p>
             <input type="text" 
             // name='name'
+            placeholder='enter skill'
             value={skillName}
            onChange={handleChange}
             />
