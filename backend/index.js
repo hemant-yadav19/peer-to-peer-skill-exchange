@@ -63,50 +63,54 @@ const app = express();
 const server = http.createServer(app);
 
 const allowedOrigins = [
-    // "https://nexora-theta-woad.vercel.app",
-        // "https://peer-to-peer-skill-exchange-bnb9x5v9i-nexora-483a.vercel.app",  
-        // "https://peer-to-peer-skill-exchange.vercel.app"
-        // "https://localhost:5173"
-
     "https://peer-to-peer-skill-exchange.vercel.app",
-    "https://peer-to-peer-skill-exchange-ky4wf3ihq-nexora-483a.vercel.app",
     "http://localhost:5173"
+];
 
-    ];
+const corsOptions = {
+    origin: function (origin, callback) {
 
+        // Allow requests without an origin
+        if (!origin) {
+            return callback(null, true);
+        }
 
+        // Allow permanent domains
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        // Allow preview deployments belonging to your Vercel project
+        const vercelPreviewRegex =
+            /^https:\/\/peer-to-peer-skill-exchange-[a-z0-9-]+-nexora-483a\.vercel\.app$/;
+
+        if (vercelPreviewRegex.test(origin)) {
+            return callback(null, true);
+        }
+
+        console.log("Blocked CORS origin:", origin);
+
+        return callback(new Error("Not allowed by CORS"));
+    },
+
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+    allowedHeaders: ["Content-Type", "Authorization"],
+
+    credentials: true
+};
+
+// Socket.IO
 const io = new Server(server, {
-    cors: {
-        origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error("Not allowed by CORS"));
-        }
-    },
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-        credentials: true
-    }
+    cors: corsOptions
 });
-registerCallSocket(io); 
+
+registerCallSocket(io);
+
 // Express CORS
-app.use(
-    cors({
-        origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error("Not allowed by CORS"));
-        }
-    },
-        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization"],
-        credentials: true
-    })
-);
+app.use(cors(corsOptions));
 
 app.use(express.json());
-
 // MongoDB connection
 // mongoose.connect(process.env.MONGO_URI)
 //     .then(() => {
