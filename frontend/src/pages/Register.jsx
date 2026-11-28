@@ -30,7 +30,7 @@ export default function Register() {
     if(localStorage.getItem("token")){
       navigate("/dashboard");
     }
-  })
+  },[navigate]);
 
     
     

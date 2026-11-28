@@ -64,7 +64,7 @@ const server = http.createServer(app);
 
 const allowedOrigins = [
     "https://peer-to-peer-skill-exchange.vercel.app",
-    "http://localhost:5173"
+    // "http://localhost:5173"
 ];
 
 const corsOptions = {

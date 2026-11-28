@@ -23,14 +23,23 @@ export default function CenterPage() {
         
     }
 
+useEffect(() => {
 
-    useEffect(() => {
-       dispatch(getSkills());
-       dispatch(getUser({token:localStorage.getItem("token")}));       
-        dispatch(getMatchedSkill());
-        dispatch(myConnection());
-    },[dispatch,handleLogOut])
+    const token = localStorage.getItem("token");
 
+    // Prevent dashboard access without login
+    if (!token) {
+        navigate("/auth", { replace: true });
+        return;
+    }
+
+    // Fetch dashboard data only once
+    dispatch(getSkills());
+    dispatch(getUser({ token }));
+    dispatch(getMatchedSkill());
+    dispatch(myConnection());
+
+}, [dispatch, navigate]);
     
 
    

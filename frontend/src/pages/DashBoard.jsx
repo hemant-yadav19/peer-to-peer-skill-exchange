@@ -7,13 +7,21 @@ import { getSkills } from '../config/redux/action/authAction';
 export default function DashBoard() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
   useEffect(() => {
-       if(localStorage.getItem("token") === null){
-         return navigate("/auth");
-       }
-     
-     },[dispatch(getSkills())]) 
-  return (
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        navigate("/auth", { replace: true });
+        return;
+    }
+
+    dispatch(getSkills());
+
+}, [dispatch, navigate]);
+
+return (
 
 
 
