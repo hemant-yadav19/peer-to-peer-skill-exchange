@@ -65,8 +65,13 @@ const server = http.createServer(app);
 const allowedOrigins = [
     // "https://nexora-theta-woad.vercel.app",
         // "https://peer-to-peer-skill-exchange-bnb9x5v9i-nexora-483a.vercel.app",  
-        "https://peer-to-peer-skill-exchange.vercel.app"
+        // "https://peer-to-peer-skill-exchange.vercel.app"
         // "https://localhost:5173"
+
+    "https://peer-to-peer-skill-exchange.vercel.app",
+    "https://peer-to-peer-skill-exchange-ky4wf3ihq-nexora-483a.vercel.app",
+    "http://localhost:5173"
+
     ];
 
 
