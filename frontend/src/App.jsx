@@ -18,6 +18,7 @@ import EditProfile from './pages/EditProfile'
 import AllMatchedSkills from './pages/AllMatchedSkills'
 import Schedule from "./pages/Schedule";
 import VideoCall from './pages/VideoCall'
+import MainLayout from './pages/MainLayout'
 
 export default function App() {
   
@@ -32,10 +33,10 @@ export default function App() {
         <Route path='/auth' element={<Register/>}/>     
         <Route path='/homePage' element={<HomePage/>}/>
         <Route path='/' element={<Home/>}/>
-        <Route path='/profilePage/:id' element={<ProfilePage/>}/>
-        {/* <Route element={<NavLayout/>}>  */}
         <Route path='/dashboard' element={<CenterPage/>}/>
-        {/* </Route> */}
+        <Route element={MainLayout}>
+        <Route path='/profilePage/:id' element={<ProfilePage/>}/>
+        
         <Route path='/skills' element={<AddSkills/>}/>
         <Route path="/completeSkills" element={<UserSkills/>}/>
         <Route path='/matchesFound' element={<MatchingCandidate/>}/>
@@ -46,7 +47,9 @@ export default function App() {
         <Route
     path="/video-call/:meetingId"
     element={<VideoCall />}
+
 />
+</Route>
       </Routes>
     </div>
   )
