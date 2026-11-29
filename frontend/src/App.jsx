@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
 import Register from './pages/Register'
-import NavLayout from './components/Layout/NavLayout'
+// import NavLayout from './components/Layout/NavLayout'
 import { Route, Routes } from 'react-router-dom'
-import DashBoard from './pages/DashBoard'
+// import DashBoard from './pages/DashBoard'
 // import AllPages from './pages/AllPages'
 import AddSkills from './pages/AddSkills'
 //  import BothSkills from './pages/BothSkills'
@@ -34,7 +34,7 @@ export default function App() {
         <Route path='/homePage' element={<HomePage/>}/>
         <Route path='/' element={<Home/>}/>
         <Route path='/dashboard' element={<CenterPage/>}/>
-        <Route element={MainLayout}>
+        <Route element={<MainLayout/>}>
         <Route path='/profilePage/:id' element={<ProfilePage/>}/>
         
         <Route path='/skills' element={<AddSkills/>}/>
