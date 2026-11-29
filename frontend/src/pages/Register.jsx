@@ -51,7 +51,7 @@ export default function Register() {
 
     const handleLogin = ()=>{
        
-        if(!name || !email || !password){
+        if(!email || !password){
             setMessage("all feilds required");
             return;
         }
