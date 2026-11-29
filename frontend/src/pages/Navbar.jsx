@@ -12,7 +12,7 @@ const Navbar = () => {
             <div className="navbar-links">
                 <Link to="/dashboard">Home</Link>
                 {/* <Link to="/dashboard">Dashboard</Link> */}
-                <Link to="/profile">Profile</Link>
+                {/* <Link to="/profile">Profile</Link> */}
                 <Link to="/connections">Connections</Link>
             </div>
         </nav>
