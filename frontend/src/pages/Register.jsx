@@ -13,7 +13,7 @@ export default function Register() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [isUserLoggedin, setIsUserLoggedin] = useState(false);
-
+    const [message, setMessage] = useState("");
 
 
     // useEffect(() => {
@@ -37,26 +37,36 @@ export default function Register() {
     // console.log(authState.message);
     const handleRegister = ()=>{
         // console.log(name,email);
-        
+        if(!name || !email || !password){
+            setMessage("all feilds required");
+            return;
+        }
         dispatch(registerUser({name,email,password}));
         setEmail("");
         setName("");
         setPassword("");
         setIsUserLoggedin(!isUserLoggedin);
+        setMessage("");
     }
 
     const handleLogin = ()=>{
+       
+        if(!name || !email || !password){
+            setMessage("all feilds required");
+            return;
+        }
         dispatch(loginUser({email,password}));
         setEmail("");
         setName("");
         setPassword("");
+        setMessage("");
     }
 
     useEffect(() => {
        if(authState.isLoggedin){
         navigate("/dashboard");
         }
-    
+        
      
     }, [authState.isLoggedin])
 
@@ -73,7 +83,7 @@ export default function Register() {
     <div className='Container'>
         <div className="mainContainer"> 
                
-            {authState.isError?<p>{authState.message}</p>:authState.message}
+            <p style={{color:"red"}}>{message}</p>{authState.isError?<p>{authState.message}</p>:authState.message}
             {!isUserLoggedin&&<input type="text" placeholder='enter name' value={name}  onChange={(e)=>setName(e.target.value)}/>}
             <input type="text" placeholder='enter email'  value={email} onChange={(e)=>setEmail(e.target.value)}/>
             <input type="text" placeholder='enter password' value={password} onChange={(e)=>setPassword(e.target.value)}/>

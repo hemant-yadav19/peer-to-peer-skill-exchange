@@ -19,7 +19,10 @@ import AllMatchedSkills from './pages/AllMatchedSkills'
 import Schedule from "./pages/Schedule";
 import VideoCall from './pages/VideoCall'
 import MainLayout from './pages/MainLayout'
-
+import PublicLayout from './pages/PublicLayout'
+import ProtectedLayout from './pages/ProtectedLayout'
+import ProtectedRoute from './pages/ProtectedRoute'
+ProtectedLayout
 export default function App() {
   
     
@@ -29,27 +32,33 @@ export default function App() {
 
       
       <Routes>
+
         <Route path='/uploadProfile' element={<ProfileImage/>}/>
-        <Route path='/auth' element={<Register/>}/>     
         <Route path='/homePage' element={<HomePage/>}/>
+        
+        <Route element={<PublicLayout/>}>
         <Route path='/' element={<Home/>}/>
-        <Route path='/dashboard' element={<CenterPage/>}/>
+        <Route path='/auth' element={<Register/>}/>     
+        </Route>
+        
+        <Route element={<ProtectedRoute/>}>
+          <Route element={<ProtectedLayout/>}>
         <Route element={<MainLayout/>}>
         <Route path='/profilePage/:id' element={<ProfilePage/>}/>
         
-        <Route path='/skills' element={<AddSkills/>}/>
-        <Route path="/completeSkills" element={<UserSkills/>}/>
-        <Route path='/matchesFound' element={<MatchingCandidate/>}/>
-        <Route path='/myConnections' element={<Connections/>}/>
-        <Route path='/editProfile' element={<EditProfile/>}/>
-        <Route path="/allMatchedSkills" element={<AllMatchedSkills />}/>
-        <Route path="/schedule" element={<Schedule />} />
+          <Route path='/skills' element={<AddSkills/>}/>
+          <Route path="/completeSkills" element={<UserSkills/>}/>
+          <Route path='/matchesFound' element={<MatchingCandidate/>}/>
+          <Route path='/myConnections' element={<Connections/>}/>
+          <Route path='/editProfile' element={<EditProfile/>}/>
+          <Route path="/allMatchedSkills" element={<AllMatchedSkills />}/>
+          <Route path="/schedule" element={<Schedule />} />
         <Route
     path="/video-call/:meetingId"
-    element={<VideoCall />}
-
-/>
+    element={<VideoCall />}/>
 </Route>
+</Route>
+        </Route>
       </Routes>
     </div>
   )
