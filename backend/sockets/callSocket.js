@@ -77,8 +77,9 @@ export const registerCallSocket = (io) => {
                 return next(new Error("Invalid authentication token"));
             }
 
-            socket.userId = user._id.toString();
-            socket.userName = user.name;
+            // Always store and read identity through socket.data
+            socket.data.userId = user._id.toString();
+            socket.data.userName = user.name;
 
             next();
 
@@ -91,19 +92,21 @@ export const registerCallSocket = (io) => {
 
     io.on("connection", async (socket) => {
 
-        console.log(`${socket.userName} connected: ${socket.id}`);
+        const { userId, userName } = socket.data;
+
+        console.log(`${userName} connected: ${socket.id}`);
 
         // Private room for this user
-        await socket.join(socket.userId);
+        await socket.join(userId);
 
-        // Keep track of meetings this socket has joined
+        // Track meetings joined by this socket
         socket.data.meetings = new Set();
 
 
-        // 1. Join an accepted meeting
+        // 1. Join meeting
         socket.on("meeting:join", async (data, acknowledge) => {
             try {
-                const meetingId = data?.meetingId;
+                const meetingId = String(data?.meetingId || "");
 
                 if (!meetingId) {
                     return acknowledge?.({
@@ -112,7 +115,6 @@ export const registerCallSocket = (io) => {
                     });
                 }
 
-                // Only accepted sessions can start a meeting
                 const session = await Session.findOne({
                     meetingId,
                     status: "accepted"
@@ -129,10 +131,7 @@ export const registerCallSocket = (io) => {
                 const participantId = session.participant.toString();
 
                 // Only the host and participant can join
-                if (
-                    socket.userId !== hostId &&
-                    socket.userId !== participantId
-                ) {
+                if (userId !== hostId && userId !== participantId) {
                     return acknowledge?.({
                         success: false,
                         message: "You are not allowed to join this meeting"
@@ -141,31 +140,31 @@ export const registerCallSocket = (io) => {
 
                 const room = `meeting:${meetingId}`;
 
-                // Get users already in the meeting
+                // Get participants already in the room
                 const existingSockets = await io.in(room).fetchSockets();
 
                 const peers = existingSockets.map((peer) => ({
-                    userId: peer.userId,
-                    userName: peer.userName
+                    userId: peer.data.userId,
+                    userName: peer.data.userName
                 }));
 
                 await socket.join(room);
                 socket.data.meetings.add(meetingId);
 
-                // Tell the other user that someone joined
+                // Notify existing participants
                 socket.to(room).emit("meeting:peer-joined", {
-                    userId: socket.userId,
-                    userName: socket.userName
+                    userId,
+                    userName
                 });
 
                 acknowledge?.({
                     success: true,
                     message: "Joined meeting successfully",
                     peers,
-                    role: socket.userId === hostId ? "host" : "participant"
+                    role: userId === hostId ? "host" : "participant"
                 });
 
-                console.log(`${socket.userName} joined meeting ${meetingId}`);
+                console.log(`${userName} joined meeting ${meetingId}`);
 
             } catch (error) {
                 console.log("Meeting join error:", error.message);
@@ -178,39 +177,45 @@ export const registerCallSocket = (io) => {
         });
 
 
-        // 2. Send WebRTC offer
+        // 2. WebRTC offer
         socket.on("webrtc:offer", (data) => {
-            const meetingId = data?.meetingId;
+            const meetingId = String(data?.meetingId || "");
 
-            if (!socket.data.meetings.has(meetingId) || !data?.offer) {
+            if (
+                !socket.data.meetings.has(meetingId) ||
+                !data?.offer
+            ) {
                 return;
             }
 
             socket.to(`meeting:${meetingId}`).emit("webrtc:offer", {
                 offer: data.offer,
-                from: socket.userId
+                from: userId
             });
         });
 
 
-        // 3. Send WebRTC answer
+        // 3. WebRTC answer
         socket.on("webrtc:answer", (data) => {
-            const meetingId = data?.meetingId;
+            const meetingId = String(data?.meetingId || "");
 
-            if (!socket.data.meetings.has(meetingId) || !data?.answer) {
+            if (
+                !socket.data.meetings.has(meetingId) ||
+                !data?.answer
+            ) {
                 return;
             }
 
             socket.to(`meeting:${meetingId}`).emit("webrtc:answer", {
                 answer: data.answer,
-                from: socket.userId
+                from: userId
             });
         });
 
 
-        // 4. Exchange ICE candidates
+        // 4. ICE candidates
         socket.on("webrtc:ice-candidate", (data) => {
-            const meetingId = data?.meetingId;
+            const meetingId = String(data?.meetingId || "");
 
             if (
                 !socket.data.meetings.has(meetingId) ||
@@ -223,15 +228,15 @@ export const registerCallSocket = (io) => {
                 "webrtc:ice-candidate",
                 {
                     candidate: data.candidate,
-                    from: socket.userId
+                    from: userId
                 }
             );
         });
 
 
-        // 5. Leave a meeting
-        socket.on("meeting:leave", (data) => {
-            const meetingId = data?.meetingId;
+        // 5. Leave meeting
+        socket.on("meeting:leave", async (data) => {
+            const meetingId = String(data?.meetingId || "");
 
             if (!socket.data.meetings.has(meetingId)) {
                 return;
@@ -240,26 +245,27 @@ export const registerCallSocket = (io) => {
             const room = `meeting:${meetingId}`;
 
             socket.to(room).emit("meeting:peer-left", {
-                userId: socket.userId
+                userId
             });
 
-            socket.leave(room);
+            await socket.leave(room);
             socket.data.meetings.delete(meetingId);
 
-            console.log(`${socket.userName} left meeting ${meetingId}`);
+            console.log(`${userName} left meeting ${meetingId}`);
         });
 
 
-        // Handle disconnection
-        socket.on("disconnect", () => {
-
+        // 6. Handle disconnection
+        socket.on("disconnecting", () => {
             for (const meetingId of socket.data.meetings) {
                 socket.to(`meeting:${meetingId}`).emit("meeting:peer-left", {
-                    userId: socket.userId
+                    userId
                 });
             }
+        });
 
-            console.log(`${socket.userName} disconnected`);
+        socket.on("disconnect", () => {
+            console.log(`${userName} disconnected`);
         });
 
     });

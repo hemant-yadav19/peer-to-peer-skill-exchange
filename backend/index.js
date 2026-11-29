@@ -123,10 +123,10 @@ app.use(express.json());
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("Connected to database");
-
-        server.listen(7002, () => {
-            console.log("Server running on port 7002");
-        });
+        const PORT = process.env.PORT || 7002;
+       server.listen(PORT, () => {
+     console.log(`Server running on port ${PORT}`);
+});
     })
     .catch((error) => {
         console.log("Database connection error:", error);
@@ -147,6 +147,9 @@ app.get("/", (req, res) => {
 // Existing user routes
 app.use(userRoutes);
 app.use(sessionRoutes);
+
+
+
 
 
 
