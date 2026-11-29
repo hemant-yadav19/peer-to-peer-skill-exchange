@@ -45,7 +45,7 @@ export default function App() {
           <Route element={<ProtectedLayout/>}>
         <Route element={<MainLayout/>}>
         <Route path='/profilePage/:id' element={<ProfilePage/>}/>
-        
+          <Route path='/dashboard' element={<CenterPage/>}/>
           <Route path='/skills' element={<AddSkills/>}/>
           <Route path="/completeSkills" element={<UserSkills/>}/>
           <Route path='/matchesFound' element={<MatchingCandidate/>}/>
