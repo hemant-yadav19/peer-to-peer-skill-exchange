@@ -570,12 +570,12 @@ export default function CenterPage() {
             you something new.
           </p>
 
-          {skills.length === 0 && <button
+           <button
             className="primaryButton"
             onClick={() => navigate("/skills")}
           >
             + Add Your First Skill
-          </button>}
+          </button>
 
           <span className="emptyHint">
             It only takes a few minutes to get started.

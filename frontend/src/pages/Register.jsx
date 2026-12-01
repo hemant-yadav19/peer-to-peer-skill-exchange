@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
-import { loginUser, registerUser } from '../config/redux/action/authAction';
+import { getSkills, loginUser, registerUser } from '../config/redux/action/authAction';
 import { useState } from 'react';
 import "./Register.css";
 // import NavLayout from '../components/Layout/NavLayout';
@@ -56,6 +56,7 @@ export default function Register() {
             return;
         }
         dispatch(loginUser({email,password}));
+        dispatch(getSkills());
         setEmail("");
         setName("");
         setPassword("");
