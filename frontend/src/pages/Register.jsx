@@ -57,7 +57,7 @@ export default function Register() {
             return;
         }
         await dispatch(loginUser({email,password}));
-        await dispatch(getSkills());
+       
         setEmail("");
         setName("");
         setPassword("");
