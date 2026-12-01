@@ -49,34 +49,38 @@ export default function Register() {
         setMessage("");
     }
 
-    const handleLogin = ()=>{
-       
+    const handleLogin = async ()=>{
+    try {
+           
         if(!email || !password){
             setMessage("all feilds required");
             return;
         }
-        dispatch(loginUser({email,password}));
-        dispatch(getSkills());
+        await dispatch(loginUser({email,password}));
+        await dispatch(getSkills());
         setEmail("");
         setName("");
         setPassword("");
         setMessage("");
+    } catch (error) {
+        setMessage(error.message);
+    }
     }
 
-    useEffect(() => {
-       if(authState.isLoggedin){
-        navigate("/dashboard");
-        }
+    // useEffect(() => {
+    //    if(authState.isLoggedin){
+    //     navigate("/dashboard");
+    //     }
         
      
-    }, [authState.isLoggedin])
+    // }, [authState.isLoggedin])
 
-    // useEffect(() => {
-    //   if(localStorage.getItem("token")){
-    //     navigate("/dashboard");
-    //   }
+    useEffect(() => {
+      if(localStorage.getItem("token")){
+        navigate("/dashboard");
+      }
     
-    // })
+    })
     
 
     return (
