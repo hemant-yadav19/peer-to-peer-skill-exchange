@@ -332,7 +332,8 @@ import {
   getSkills,
   getUser,
   myConnection,
-  sendConnectionRequest
+  sendConnectionRequest,
+  searchOfferedSkills
 } from "../config/redux/action/authAction";
 
 import { useNavigate } from "react-router-dom";
@@ -366,7 +367,8 @@ export default function CenterPage() {
   const [requestErrors, setRequestErrors] = useState({});
   const [search, setSearch] = useState("");
   // const [skillsLoading, setSkillsLoading] = useState(true);
-
+  const [offeredSearchResults, setOfferedSearchResults] = useState([]);
+const [searchLoading, setSearchLoading] = useState(false);
   const token = localStorage.getItem("token");
 
 
@@ -388,6 +390,54 @@ export default function CenterPage() {
 //     fetchData();
 // }, [dispatch]);
 
+useEffect(() => {
+  const query = search.trim();
+
+  if (!query) {
+    setOfferedSearchResults([]);
+    setSearchLoading(false);
+    return;
+  }
+
+  if (!token) return;
+
+  let active = true;
+
+  setSearchLoading(true);
+
+  const timer = setTimeout(async () => {
+    try {
+      const result = await dispatch(
+        searchOfferedSkills({
+          search: query,
+          token
+        })
+      );
+
+      if (result.meta.requestStatus === "fulfilled" && active) {
+        setOfferedSearchResults(result.payload);
+      } else if (active) {
+        setOfferedSearchResults([]);
+        console.error("Skill search failed:", result.payload);
+      }
+    } catch (error) {
+      if (active) {
+        setOfferedSearchResults([]);
+      }
+
+      console.error("Search error:", error);
+    } finally {
+      if (active) {
+        setSearchLoading(false);
+      }
+    }
+  }, 400);
+
+  return () => {
+    active = false;
+    clearTimeout(timer);
+  };
+}, [search, token, dispatch]);
 
   // Fetch dashboard data
   useEffect(() => {
@@ -496,15 +546,19 @@ export default function CenterPage() {
     }
   };
 
-  const filteredMatches = matches.filter((match) => {
-    const name = match.user?.name || "";
-    const skill = match.skillName || "";
+  // const filteredMatches = matches.filter((match) => {
+  //   const name = match.user?.name || "";
+  //   const skill = match.skillName || "";
 
-    return (
-      name.toLowerCase().includes(search.toLowerCase()) ||
-      skill.toLowerCase().includes(search.toLowerCase())
-    );
-  });
+  //   return (
+  //     name.toLowerCase().includes(search.toLowerCase()) ||
+  //     skill.toLowerCase().includes(search.toLowerCase())
+  //   );
+  // });
+
+  const peopleToDisplay = search.trim()
+  ? offeredSearchResults
+  : matches;
 
   const acceptedConnections = connections.filter(
     (connection) => connection.status_accepted === true
@@ -880,113 +934,120 @@ export default function CenterPage() {
 
             <div className="peopleList">
 
-              {filteredMatches.slice(0, 5).map((match, index) => {
+  {searchLoading ? (
+    <div className="noMatches">
+      <div className="loadingSpinner"></div>
+      <h3>Searching skills...</h3>
+      <p>Finding people who offer this skill.</p>
+    </div>
+  ) : (
+    <>
+      {peopleToDisplay.slice(0, 5).map((match, index) => {
 
-                const matchedUser = match.user;
+        const matchedUser = match.user;
 
-                if (!matchedUser?._id) return null;
+        if (!matchedUser?._id) return null;
 
-                const connection = getConnection(matchedUser._id);
+        const connection = getConnection(matchedUser._id);
 
-                const isConnected =
-                  connection?.status_accepted === true;
+        const isConnected =
+          connection?.status_accepted === true;
 
-                const isPending = !!connection && !isConnected;
+        const isPending = !!connection && !isConnected;
 
-                return (
-                  <div
-                    className="personCard"
-                    key={`${matchedUser._id}-${match.skillName}-${index}`}
-                  >
+        return (
+          <div
+            className="personCard"
+            key={match._id || `${matchedUser._id}-${match.skillName}-${index}`}
+          >
 
-                    <button
-                      className="personAvatar"
-                      onClick={() =>
-                        navigate(`/profilePage/${matchedUser.token}`)
-                      }
-                    >
-                      <img
-                        src={getAvatar(matchedUser.profilePicture)}
-                        alt={matchedUser.name || "User"}
-                      />
-                    </button>
+            <div className="personAvatar">
+              <img
+                src={getAvatar(matchedUser.profilePicture)}
+                alt={matchedUser.name || "User"}
+              />
+            </div>
 
-                    <div className="personInfo">
+            <div className="personInfo">
 
-                      <h3>{matchedUser.name || "Learner"}</h3>
+              <h3>{matchedUser.name || "Learner"}</h3>
 
-                      <p>
-                        Offering{" "}
-                        <strong>{match.skillName}</strong>
-                      </p>
+              <p>
+                Offering{" "}
+                <strong>{match.skillName}</strong>
+              </p>
 
-                      <span>
-                        Level: {match.level || "Not specified"}
-                      </span>
+              <span>
+                Level: {match.level || "Not specified"}
+              </span>
 
-                    </div>
-
-                    <div className="personActions">
-
-                      <button
-                        className={`requestButton ${
-                          isConnected ? "connectedButton" : ""
-                        }`}
-                        disabled={
-                          !!connection || !!requesting[matchedUser._id]
-                        }
-                        onClick={() =>
-                          handleConnectionRequest(matchedUser._id)
-                        }
-                      >
-                        {requesting[matchedUser._id]
-                          ? "Sending..."
-                          : isConnected
-                          ? "Connected ✓"
-                          : isPending
-                          ? "Pending..."
-                          : "Connect +"}
-                      </button>
-
-                      {requestErrors[matchedUser._id] && (
-                        <span className="requestError">
-                          {requestErrors[matchedUser._id]}
-                        </span>
-                      )}
-
-                    </div>
-
-                  </div>
-                );
-              })}
-
-              {filteredMatches.length === 0 && (
-                <div className="noMatches">
-                  <div>✦</div>
-
-                  <h3>
-                    {search
-                      ? "No matching people found"
-                      : "No suggestions available yet"}
-                  </h3>
-
-                  <p>
-                    {search
-                      ? "Try searching with another name or skill."
-                      : "Keep adding skills and check back for new learning opportunities."}
-                  </p>
-
-                  {!search && (
-                    <button
-                      onClick={() => navigate("/skills")}
-                    >
-                      Manage my skills
-                    </button>
-                  )}
-                </div>
+              {match.description && (
+                <p>{match.description}</p>
               )}
 
             </div>
+
+            <div className="personActions">
+
+              <button
+                className={`requestButton ${
+                  isConnected ? "connectedButton" : ""
+                }`}
+                disabled={
+                  !!connection || !!requesting[matchedUser._id]
+                }
+                onClick={() =>
+                  handleConnectionRequest(matchedUser._id)
+                }
+              >
+                {requesting[matchedUser._id]
+                  ? "Sending..."
+                  : isConnected
+                  ? "Connected ✓"
+                  : isPending
+                  ? "Pending..."
+                  : "Connect +"}
+              </button>
+
+              {requestErrors[matchedUser._id] && (
+                <span className="requestError">
+                  {requestErrors[matchedUser._id]}
+                </span>
+              )}
+
+            </div>
+
+          </div>
+        );
+      })}
+
+      {peopleToDisplay.length === 0 && (
+        <div className="noMatches">
+          <div>✦</div>
+
+          <h3>
+            {search.trim()
+              ? "No one is offering this skill"
+              : "No suggestions available yet"}
+          </h3>
+
+          <p>
+            {search.trim()
+              ? `We couldn't find anyone offering "${search}". Try another skill name.`
+              : "Keep adding skills and check back for new learning opportunities."}
+          </p>
+
+          {!search.trim() && (
+            <button onClick={() => navigate("/skills")}>
+              Manage my skills
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )}
+
+</div>
 
           </section>
 

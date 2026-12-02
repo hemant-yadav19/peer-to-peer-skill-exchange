@@ -1,7 +1,7 @@
 import {Router} from "express";
 import multer from "multer";
 import crypto from "crypto";
-import { acceptConnectionRequest, completeProfile, getMyConnections, getSkills, getUser, login, MyConnections, register, registerSkills, registerUserDetails, sendConnectionRequest, showSuggestions, uploadProfilePicture } from "../controllesrs/user.controller.js";
+import { acceptConnectionRequest, completeProfile, getMyConnections, getSkills, getUser, login, MyConnections, register, registerSkills, registerUserDetails, searchOfferedSkills, sendConnectionRequest, showSuggestions, uploadProfilePicture } from "../controllesrs/user.controller.js";
 import { getSkillMatches } from "../matchingSkill/matchSkill.js";
 // import authMiddleware from "../middlewares/authMiddleware.js";
 import path from "path";
@@ -38,5 +38,6 @@ router.route("/myConnections/token").get(MyConnections);
 router.route("/acceptConnectionRequest").post(acceptConnectionRequest);
 router.route("/registerDetails").put(registerUserDetails);
 router.route("/showSuggestions").get(showSuggestions);
+router.route("/searchOfferedSkills").get(searchOfferedSkills);
 // router.route("/matchSkills").get(matchSkils);
 export default router;

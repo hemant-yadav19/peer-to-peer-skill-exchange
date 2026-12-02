@@ -477,3 +477,53 @@ export const showSuggestions = async (req,res) => {
         return res.status(400).json({message:error.message});       
     }
 }
+
+
+export const searchOfferedSkills = async (req, res) => {
+    try {
+        const { search, token } = req.query;
+
+        if (!search || !search.trim()) {
+            return res.status(200).json({ results: [] });
+        }
+
+        // Find the currently logged-in user
+        const currentUser = await User.findOne({ token });
+
+        if (!currentUser) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        // Escape special regex characters
+        const escapedSearch = search.trim().replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        // Find only users who OFFER the searched skill
+        const results = await userSkill.find({
+            types: "offer",
+            skillName: {
+                $regex: escapedSearch,
+                $options: "i"
+            },
+            user: {
+                $ne: currentUser._id
+            }
+        })
+        .populate("user", "name email profilePicture bio location")
+        .select("user skillName level description")
+        .limit(20);
+
+        return res.status(200).json({
+            results
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+};

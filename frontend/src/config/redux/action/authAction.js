@@ -320,3 +320,22 @@ export const updateDetails = createAsyncThunk("user/updateDetails",async (formDa
 //     return thunkAPI.rejectWithValue(error.response.data);
 //   }
 // })
+
+
+
+export const searchOfferedSkills = createAsyncThunk(
+  "user/searchOfferedSkills",
+  async ({ search, token }, thunkAPI) => {
+    try {
+      const response = await createServer.get(
+        `/searchOfferedSkills?search=${encodeURIComponent(search)}&token=${encodeURIComponent(token)}`
+      );
+
+      return response.data.results || [];
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || { message: error.message }
+      );
+    }
+  }
+);
