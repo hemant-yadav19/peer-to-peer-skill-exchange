@@ -428,7 +428,10 @@ export default function CenterPage() {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate("/", { replace: true });
+    if(localStorage.getItem("token") === null){
+      navigate("/auth", { replace: true });
+    }
+    
   };
 
   const getConnection = (userId) => {
