@@ -109,7 +109,7 @@ export const createSession = async (req, res) => {
                 message: "You have not added this skill to your wanted skills"
             });
         }
-
+        
         // Check whether participant offers the same skill
         const offeredSkill = await UserSkill.findOne({
             user: participant._id,

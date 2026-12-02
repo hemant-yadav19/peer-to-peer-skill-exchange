@@ -126,10 +126,10 @@ export const getSkills=createAsyncThunk("user/getSkills",async (_,thunkAPI) => {
 // })
 
 
-export const userSkills = createAsyncThunk("user/userSkills" , async (data,thunkAPI) => {
+export const userSkills =  createAsyncThunk("user/userSkills" , async (data,thunkAPI) => {
     try {
       // console.log(data);
-      const response = createServer.post("/userSkills",{
+      const response = await createServer.post("/userSkills",{
         token:localStorage.getItem("token"),
         types:data.types,
         skillName:data.skill,
@@ -139,7 +139,7 @@ export const userSkills = createAsyncThunk("user/userSkills" , async (data,thunk
       
       return thunkAPI.fulfillWithValue(response.data);
     } catch (error) {
-      return thunkAPI.rejectWithValue(response.data);
+      return thunkAPI.rejectWithValue(error.response.data);
     }
 })
 

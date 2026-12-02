@@ -246,17 +246,44 @@ export const completeProfile = async (req,res) => {
 
 
 
-export const getSkills = async (req,res) => {
-    const {token} = req.query;
-    // console.log(token);
-    
+
+
+export const getSkills = async (req, res) => {
+    const { token } = req.query;
+
     try {
-        const skills = await Skill.find({token});
-        return res.json({skills});
+        const user = await User.findOne({ token });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        const skills = await Skill.find({
+            createdBy: user._id
+        });
+
+        return res.status(200).json({ skills });
+
     } catch (error) {
-        return res.status(400).json({message:error.message})
+        return res.status(400).json({
+            message: error.message
+        });
     }
-}
+};
+
+// export const getSkills = async (req,res) => {
+//     const {token} = req.query;
+//     // console.log(token);
+    
+//     try {
+//         const skills = await Skill.find({token});
+//         return res.json({skills});
+//     } catch (error) {
+//         return res.status(400).json({message:error.message})
+//     }
+// }
 
 // export const matchSkils = async (req,res)=>{
 //     try {

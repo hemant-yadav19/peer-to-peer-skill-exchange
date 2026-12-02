@@ -365,28 +365,28 @@ export default function CenterPage() {
   const [requesting, setRequesting] = useState({});
   const [requestErrors, setRequestErrors] = useState({});
   const [search, setSearch] = useState("");
-  const [skillsLoading, setSkillsLoading] = useState(true);
+  // const [skillsLoading, setSkillsLoading] = useState(true);
 
   const token = localStorage.getItem("token");
 
 
 
 
-  useEffect(() => {
-    const fetchData = async () => {
-        try {
-            // const token = localStorage.getItem("token");
+//   useEffect(() => {
+//     const fetchData = async () => {
+//         try {
+//             // const token = localStorage.getItem("token");
 
-            await dispatch(getSkills());
-        } catch (error) {
-            console.error("Error fetching skills:", error);
-        } finally {
-            setSkillsLoading(false);
-        }
-    };
+//             await dispatch(getSkills());
+//         } catch (error) {
+//             console.error("Error fetching skills:", error);
+//         } finally {
+//             setSkillsLoading(false);
+//         }
+//     };
 
-    fetchData();
-}, [dispatch]);
+//     fetchData();
+// }, [dispatch]);
 
 
   // Fetch dashboard data
@@ -516,7 +516,7 @@ export default function CenterPage() {
   };
 
   // Loading screen
-  if (skillsLoading) {
+  if (loading) {
     return (
       <div className="dashboardLoading">
         <div className="loadingSpinner"></div>

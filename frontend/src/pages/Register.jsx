@@ -26,13 +26,11 @@ export default function Register() {
      
    
 
-  useEffect(()=>{
-    if(localStorage.getItem("token")){
-      navigate("/dashboard");
+    useEffect(() => {
+    if (localStorage.getItem("token")) {
+        navigate("/dashboard", { replace: true });
     }
-  },[navigate]);
-
-    
+}, [navigate]);
     
     // console.log(authState.message);
     const handleRegister = ()=>{
@@ -75,12 +73,12 @@ export default function Register() {
      
     // }, [authState.isLoggedin])
 
-    useEffect(() => {
-      if(localStorage.getItem("token")){
-        navigate("/dashboard");
-      }
+    // useEffect(() => {
+    //   if(localStorage.getItem("token")){
+    //     navigate("/dashboard");
+    //   }
     
-    })
+    // })
     
 
     return (
