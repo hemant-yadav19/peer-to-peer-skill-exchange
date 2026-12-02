@@ -41,13 +41,13 @@ export default function App() {
         <Route path='/auth' element={<Register/>}/>     
         </Route>
         
-        <Route path='/dashboard' element={<CenterPage/>}/>
+        
         <Route element={<MainLayout/>}>
         <Route element={<ProtectedRoute/>}>
           <Route element={<ProtectedLayout/>}>
         
         <Route path='/profilePage/:id' element={<ProfilePage/>}/>
-          
+          <Route path='/dashboard' element={<CenterPage/>}/>
           <Route path='/skills' element={<AddSkills/>}/>
           <Route path="/completeSkills" element={<UserSkills/>}/>
           <Route path='/matchesFound' element={<MatchingCandidate/>}/>
