@@ -325,7 +325,7 @@
 
 import React, { useEffect, useState } from "react";
 import "./CenterPage.css";
-
+import { reset } from "../config/redux/reducer/authReducer/authReducer";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getMatchedSkill,
@@ -426,12 +426,10 @@ export default function CenterPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout =  () => {
     localStorage.removeItem("token");
-    if(localStorage.getItem("token") === null){
-      navigate("/auth", { replace: true });
-    }
-    
+    dispatch(reset());
+    navigate("/auth", { replace: true });
   };
 
   const getConnection = (userId) => {
