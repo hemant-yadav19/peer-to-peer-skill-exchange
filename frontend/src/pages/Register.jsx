@@ -16,21 +16,21 @@ export default function Register() {
     const [message, setMessage] = useState("");
 
 
-    // useEffect(() => {
+    useEffect(() => {
 
-    //     if(authState.isLoggedin){
-    //         navigate("/dashboard");
-    //     }
+        if(authState.isLoggedin){
+            navigate("/dashboard");
+        }
     
-    // }, [authState.isLoggedin])
+    }, [authState.isLoggedin])
      
    
 
-    useEffect(() => {
-    if (localStorage.getItem("token")) {
-        navigate("/dashboard", { replace: true });
-    }
-}, [navigate]);
+//     useEffect(() => {
+//     if (localStorage.getItem("token")) {
+//         navigate("/dashboard", { replace: true });
+//     }
+// }, [navigate]);
     
     // console.log(authState.message);
     const handleRegister = ()=>{
